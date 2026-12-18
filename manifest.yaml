@@ -1,0 +1,121 @@
+schema_version: 1
+name: sesamex-nx3-nx5-yolov8
+display_name: YOLOv8 (Official)
+version: 1.1.0
+license: MIT
+task: detection-segmentation-pose-classification
+description: Official Ultralytics YOLOv8 (det/seg/pose/cls) models deployed on Black
+  Sesame NX-3000 (A1000) and NX-5000 (C1200).
+platforms:
+- id: a1000
+  board: NX-3000
+  chip: A1000
+- id: c1200
+  board: NX-5000
+  chip: C1200
+compatibility:
+  runtime: libbsnnrt 0.13.x
+  python_bindings: pybsnn 0.2.0+0.13.0
+conversion:
+  readme: conversion/README.md
+  configs:
+    a1000:
+    - conversion/configs/a1000/yolov8l-cls_a1000.yaml
+    - conversion/configs/a1000/yolov8l-pose_a1000.yaml
+    - conversion/configs/a1000/yolov8l-seg_a1000.yaml
+    - conversion/configs/a1000/yolov8l_a1000.yaml
+    - conversion/configs/a1000/yolov8m-cls_a1000.yaml
+    - conversion/configs/a1000/yolov8m-pose_a1000.yaml
+    - conversion/configs/a1000/yolov8m-seg_a1000.yaml
+    - conversion/configs/a1000/yolov8m_a1000.yaml
+    - conversion/configs/a1000/yolov8n-cls_a1000.yaml
+    - conversion/configs/a1000/yolov8n-pose_a1000.yaml
+    - conversion/configs/a1000/yolov8n-seg_a1000.yaml
+    - conversion/configs/a1000/yolov8n_a1000.yaml
+    - conversion/configs/a1000/yolov8s-cls_a1000.yaml
+    - conversion/configs/a1000/yolov8s-pose_a1000.yaml
+    - conversion/configs/a1000/yolov8s-seg_a1000.yaml
+    - conversion/configs/a1000/yolov8s_a1000.yaml
+    - conversion/configs/a1000/yolov8x-cls_a1000.yaml
+    - conversion/configs/a1000/yolov8x-pose_a1000.yaml
+    - conversion/configs/a1000/yolov8x-seg_a1000.yaml
+    - conversion/configs/a1000/yolov8x_a1000.yaml
+    c1200:
+    - conversion/configs/c1200/yolov8l-cls_c1200.yaml
+    - conversion/configs/c1200/yolov8l-pose_c1200.yaml
+    - conversion/configs/c1200/yolov8l-seg_c1200.yaml
+    - conversion/configs/c1200/yolov8l_c1200.yaml
+    - conversion/configs/c1200/yolov8m-cls_c1200.yaml
+    - conversion/configs/c1200/yolov8m-pose_c1200.yaml
+    - conversion/configs/c1200/yolov8m-seg_c1200.yaml
+    - conversion/configs/c1200/yolov8m_c1200.yaml
+    - conversion/configs/c1200/yolov8n-cls_c1200.yaml
+    - conversion/configs/c1200/yolov8n-pose_c1200.yaml
+    - conversion/configs/c1200/yolov8n-seg_c1200.yaml
+    - conversion/configs/c1200/yolov8n_c1200.yaml
+    - conversion/configs/c1200/yolov8s-cls_c1200.yaml
+    - conversion/configs/c1200/yolov8s-pose_c1200.yaml
+    - conversion/configs/c1200/yolov8s-seg_c1200.yaml
+    - conversion/configs/c1200/yolov8s_c1200.yaml
+    - conversion/configs/c1200/yolov8x-cls_c1200.yaml
+    - conversion/configs/c1200/yolov8x-pose_c1200.yaml
+    - conversion/configs/c1200/yolov8x-seg_c1200.yaml
+    - conversion/configs/c1200/yolov8x_c1200.yaml
+models:
+  a1000:
+  - model/a1000/yolov8l-a1000
+  - model/a1000/yolov8l-cls-a1000
+  - model/a1000/yolov8l-pose-a1000
+  - model/a1000/yolov8l-seg-a1000
+  - model/a1000/yolov8m-a1000
+  - model/a1000/yolov8m-cls-a1000
+  - model/a1000/yolov8m-pose-a1000
+  - model/a1000/yolov8m-seg-a1000
+  - model/a1000/yolov8n-a1000
+  - model/a1000/yolov8n-cls-a1000
+  - model/a1000/yolov8n-pose-a1000
+  - model/a1000/yolov8n-seg-a1000
+  - model/a1000/yolov8s-a1000
+  - model/a1000/yolov8s-cls-a1000
+  - model/a1000/yolov8s-pose-a1000
+  - model/a1000/yolov8s-seg-a1000
+  - model/a1000/yolov8x-a1000
+  - model/a1000/yolov8x-cls-a1000
+  - model/a1000/yolov8x-pose-a1000
+  - model/a1000/yolov8x-seg-a1000
+  c1200:
+  - model/c1200/yolov8l-c1200
+  - model/c1200/yolov8l-cls-c1200
+  - model/c1200/yolov8l-pose-c1200
+  - model/c1200/yolov8l-seg-c1200
+  - model/c1200/yolov8m-c1200
+  - model/c1200/yolov8m-cls-c1200
+  - model/c1200/yolov8m-pose-c1200
+  - model/c1200/yolov8m-seg-c1200
+  - model/c1200/yolov8n-c1200
+  - model/c1200/yolov8n-cls-c1200
+  - model/c1200/yolov8n-pose-c1200
+  - model/c1200/yolov8n-seg-c1200
+  - model/c1200/yolov8s-c1200
+  - model/c1200/yolov8s-cls-c1200
+  - model/c1200/yolov8s-pose-c1200
+  - model/c1200/yolov8s-seg-c1200
+  - model/c1200/yolov8x-c1200
+  - model/c1200/yolov8x-cls-c1200
+  - model/c1200/yolov8x-pose-c1200
+  - model/c1200/yolov8x-seg-c1200
+runtime:
+  python:
+    dir: runtime/python
+    demos:
+    - runtime/python/pybsnn_cls_demo.py
+    - runtime/python/pybsnn_demo.py
+    - runtime/python/pybsnn_pose_demo.py
+    - runtime/python/pybsnn_seg_demo.py
+  cpp:
+    dir: runtime/cpp
+    build_script: runtime/cpp/build.sh
+    run_script: runtime/cpp/run_demo.sh
+evaluator:
+  readme: evaluator/README.md
+test_data: test_data
