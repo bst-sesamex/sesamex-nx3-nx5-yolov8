@@ -4,8 +4,8 @@
 
 本版 [统一测速结果](../README_cn.md) 与 [分包计时方法](../evaluator/README_cn.md) 使用同一测试流程。以下运行示例和历史测量仅作单独参考。精度数据沿用此前的评测结果，本轮仅测试性能。原 C++ 示例计入输入与输出内存同步。
 
-- `model/c1200/<variant>-c1200/`：20 个预编译 Aura C1200 单段量化模型包。
-- `model/a1000/<variant>-a1000/`：20 个预编译 Kalos A1000（`A1000B0`）单段量化模型包。
+- `model/c1200/<variant>-c1200/`：20 个预编译 NX-5000-D016-M 单段量化模型包。
+- `model/a1000/<variant>-a1000/`：20 个预编译 NX-3000-D008-M 单段量化模型包。
 
 ## 默认模型
 
@@ -29,7 +29,7 @@ model/{c1200,a1000}/<variant>-{c1200,a1000}/
 
 ## 1. Aura C1200 已包含模型与推理性能
 
-耗时为 Aura C1200 板端 C++ `libbsnnrt` 预热 10 轮后 50 轮纯 NPU 推理均值（含 `mem_sync` + `run` + `wait`）。
+耗时为 NX-5000-D016-M 板端 C++ `libbsnnrt` 预热 10 轮后 50 轮纯 NPU 推理均值（含 `mem_sync` + `run` + `wait`）。
 
 | 模型目录 | 任务 | 输入尺寸 | C++ NPU FPS | C++ NPU 耗时 | `bsnn_sample` Default FPS |
 |---|---|---|---:|---:|---:|
@@ -56,7 +56,7 @@ model/{c1200,a1000}/<variant>-{c1200,a1000}/
 
 ## 2. Kalos A1000 已包含模型与推理性能
 
-耗时为 Kalos A1000（`A1000B0`、`libbsnnrt.so.0.13.0`）板端 C++ 预热 5 轮后 20 轮纯 NPU 推理均值。
+耗时为 NX-3000-D008-M（`libbsnnrt.so.0.13.0`）板端 C++ 预热 5 轮后 20 轮纯 NPU 推理均值。
 
 | 模型目录 | 任务 | 输入尺寸 | C++ NPU FPS | C++ NPU 耗时 | `bsnn_sample` Default / `-p 1` FPS |
 |---|---|---|---:|---:|---:|

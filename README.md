@@ -2,14 +2,16 @@ English | [简体中文](./README_cn.md)
 
 # YOLOv8 (Official)
 
-This directory provides deployment packages, conversion configs, Python/C++ runtimes, and on-board benchmark/accuracy reports for all **20 Official Ultralytics YOLOv8 models (SiLU activation)** across `n/s/m/l/x` scales and 4 tasks (Detection, Instance Segmentation, Pose Estimation, Image Classification) on Black Sesame **Aura (C1200)** and **Kalos (A1000)**.
+Supported platforms: **NX-3000-D008-M** and **NX-5000-D016-M**.
+
+This directory provides deployment packages, conversion configs, Python/C++ runtimes, and on-board benchmark/accuracy reports for all **20 Official Ultralytics YOLOv8 models (SiLU activation)** across `n/s/m/l/x` scales and 4 tasks (Detection, Instance Segmentation, Pose Estimation, Image Classification).
 
 ## Overview
 
 - **Tasks**: Object Detection / Instance Segmentation / Pose Estimation / Image Classification
 - **Paper**: https://arxiv.org/abs/2305.02233
 - **Official Implementation**: ultralytics/ultralytics (AGPL-3.0) — https://github.com/ultralytics/ultralytics
-- **Supported Platforms**: Aura (C1200) and Kalos (A1000), `libbsnnrt.so.0.13.0`, `bsnn_tools 8.3.1`
+- **Supported Platforms**: NX-5000-D016-M and NX-3000-D008-M, `libbsnnrt.so.0.13.0`, `bsnn_tools 8.3.1`
 
 Training code is not distributed in this repository (see [`conversion/README.md`](./conversion/README.md) for export and licensing details).
 
@@ -17,7 +19,7 @@ Training code is not distributed in this repository (see [`conversion/README.md`
 
 Each package runs with random inputs and batch size 1. After one warm-up, a monotonic clock on the board measures only `bsnn_run` and `bsnn_wait`. Input copies, explicit memory synchronization and CPU pre- and post-processing are excluded. Each of three rounds averages N calls. The reported latency is the median of the three round means. Equivalent FPS is 1000 divided by latency in milliseconds.
 
-| Model | Packages | NX-3 A1000 (ms / equivalent FPS) | NX-5 C1200 (ms / equivalent FPS) |
+| Model | Packages | NX-3000-D008-M (ms / FPS) | NX-5000-D016-M (ms / FPS) |
 |---|---:|---:|---:|
 | `yolov8l` | 1 | 53.115 / 18.83 ([1](benchmarks/a1000/yolov8l-a1000/performance.md)) | 28.636 / 34.92 ([1](benchmarks/c1200/yolov8l-c1200/performance.md)) |
 | `yolov8l-cls` | 1 | 10.186 / 98.17 ([1](benchmarks/a1000/yolov8l-cls-a1000/performance.md)) | 6.236 / 160.37 ([1](benchmarks/c1200/yolov8l-cls-c1200/performance.md)) |
@@ -98,16 +100,16 @@ The evaluation used `accuracy_level: 1` for `yolov8x-seg` and `yolov8{m,l,x}-pos
 
 ## Comparison with BST ReLU YOLOv8 (BST ReLU) on `yolov8n` Series
 
-The official model uses SiLU. The BST model uses retrained ReLU weights and different output heads and decoding. An earlier 640×640 n detection comparison used the same C++ executable on one C1200. Mean latency including explicit synchronization was 2.510 ms (398.40 FPS) for BST and 8.496 ms (117.70 FPS) for the official model. These figures reflect the combined effects of the activation function, weights, output heads and decoding method.
+The official model uses SiLU. The BST model uses retrained ReLU weights and different output heads and decoding. An earlier 640×640 n detection comparison used the same C++ executable on one NX-5000-D016-M. Mean latency including explicit synchronization was 2.510 ms (398.40 FPS) for BST and 8.496 ms (117.70 FPS) for the official model. These figures reflect the combined effects of the activation function, weights, output heads and decoding method.
 
 ## Directory Structure
 
 ```text
 .
-├── conversion/                   # 20 C1200 + 20 A1000 quantization YAMLs and representative ONNX assets
-├── evaluator/                    # Complete C1200 & A1000 benchmark and Float vs Quant accuracy report
-├── model/                        # 20 C1200 (c1200/) + 20 A1000 (a1000/) precompiled 5-file packages
-├── runtime/python/               # PyBSNN Python demos (det / seg / pose / cls; auto-detects C1200 / A1000)
+├── conversion/                   # 20 NX-5000-D016-M + 20 NX-3000-D008-M quantization YAMLs and representative ONNX assets
+├── evaluator/                    # Complete NX-5000-D016-M & NX-3000-D008-M benchmark and Float vs Quant accuracy report
+├── model/                        # 20 NX-5000-D016-M (c1200/) + 20 NX-3000-D008-M (a1000/) precompiled 5-file packages
+├── runtime/python/               # PyBSNN Python demos (det / seg / pose / cls; auto-detects NX-5000-D016-M / NX-3000-D008-M)
 ├── runtime/cpp/                  # C++ libbsnnrt source, CMakeLists.txt, build.sh [c1200|a1000], run_demo.sh
 ├── runtime/prebuild/             # Cross-compiled binaries (yolov8_official-c1200, yolov8_official-a1000)
 └── test_data/                    # Sample input bus.jpg and on-board verified outputs
@@ -115,7 +117,7 @@ The official model uses SiLU. The BST model uses retrained ReLU weights and diff
 
 ## Quick start
 
-Copy the repository to the target board with its directory structure and executable permissions intact. Use A1000 for Kalos and C1200 for Aura. The board needs libbsnnrt 0.13.0. The Python examples also require PyBSNN for the installed image, NumPy and OpenCV. Run each example separately from the repository root on the board.
+Copy the repository to the target board with its directory structure and executable permissions intact. Use `a1000` for NX-3000-D008-M and `c1200` for NX-5000-D016-M. The board needs libbsnnrt 0.13.0. The Python examples also require PyBSNN for the installed image, NumPy and OpenCV. Run each example separately from the repository root on the board.
 
 ### Python
 
@@ -139,9 +141,9 @@ Skip compilation when using the supplied binaries. The launcher selects the pack
 From the repository root in the SDK container supplied for the target board, choose one command for that platform.
 
 ```bash
-# Aura C1200
+# NX-5000-D016-M
 (cd runtime/cpp && source /opt/bstos/c1200-jammy-arm64-sdk/environment-setup-sdk && bash build.sh c1200)
-# Kalos A1000
+# NX-3000-D008-M
 (cd runtime/cpp && source /opt/bstos/a1000b-jammy-arm64-sdk/environment-setup-sdk && bash build.sh a1000)
 ```
 
@@ -157,4 +159,4 @@ See [`runtime/cpp/README.md`](./runtime/cpp/README.md) for SDK cross-compilation
 
 ## Evaluation
 
-Full 20-model C1200 throughput tables (`bsnn_sample_internal` & C++ `libbsnnrt`) and 100-image COCO `val2017` Float vs Quant accuracy metrics are documented in [`evaluator/README.md`](./evaluator/README.md).
+Full 20-model NX-5000-D016-M throughput tables (`bsnn_sample_internal` & C++ `libbsnnrt`) and 100-image COCO `val2017` Float vs Quant accuracy metrics are documented in [`evaluator/README.md`](./evaluator/README.md).

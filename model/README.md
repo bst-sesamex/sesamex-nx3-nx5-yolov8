@@ -4,8 +4,8 @@ English | [简体中文](./README_cn.md)
 
 See [current performance](../README.md) and [the per-package protocol](../evaluator/README.md). The following demo measurements are separate references. Accuracy results are from earlier evaluations. This benchmark measured performance only. The original C++ demo includes input and output memory synchronization.
 
-- `model/c1200/<variant>-c1200/`: 20 compiled Aura C1200 INT8 single-part model packages.
-- `model/a1000/<variant>-a1000/`: 20 compiled Kalos A1000 (`A1000B0`) INT8 single-part model packages.
+- `model/c1200/<variant>-c1200/`: 20 compiled NX-5000-D016-M INT8 single-part model packages.
+- `model/a1000/<variant>-a1000/`: 20 compiled NX-3000-D008-M INT8 single-part model packages.
 
 ## Default Models
 
@@ -29,7 +29,7 @@ model/{c1200,a1000}/<variant>-{c1200,a1000}/
 
 ## 1. Aura C1200 Included Models & Performance
 
-C++ NPU latencies are 50-run means after 10 warmup runs on Aura C1200 (`libbsnnrt.so.0.13.0`).
+C++ NPU latencies are 50-run means after 10 warmup runs on NX-5000-D016-M (`libbsnnrt.so.0.13.0`).
 
 | Package Directory | Task | Input Size | C++ NPU FPS | C++ NPU Mean | `bsnn_sample` Default FPS |
 |---|---|---|---:|---:|---:|
@@ -56,7 +56,7 @@ C++ NPU latencies are 50-run means after 10 warmup runs on Aura C1200 (`libbsnnr
 
 ## 2. Kalos A1000 Included Models & Performance
 
-C++ NPU latencies are 20-run means after 5 warmup runs on Kalos A1000 (`A1000B0`, `libbsnnrt.so.0.13.0`).
+C++ NPU latencies are 20-run means after 5 warmup runs on NX-3000-D008-M (`libbsnnrt.so.0.13.0`).
 
 | Package Directory | Task | Input Size | C++ NPU FPS | C++ NPU Mean | `bsnn_sample` Default / `-p 1` FPS |
 |---|---|---|---:|---:|---:|

@@ -8,14 +8,14 @@ English | [简体中文](./README_cn.md)
 
 | Board | System | Kernel | bstnpu driver |
 |---|---|---|---|
-| Kalos (A1000) | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
-| Aura (C1200) | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
+| NX-3000-D008-M | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
+| NX-5000-D016-M | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
 
 Each package runs with random inputs and batch size 1. After one warm-up, a monotonic clock on the board measures only `bsnn_run` and `bsnn_wait`. Input copies, explicit memory synchronization and CPU pre- and post-processing are excluded. Each of three rounds averages N calls. The reported latency is the median of the three round means. Equivalent FPS is 1000 divided by latency in milliseconds.
 
 An independent two-call probe sets N to 50 below 15 ms, 20 from 15 to under 80 ms, 8 from 80 to under 300 ms, or 3 at 300 ms and above. Single-package rates use unrounded latency. Split estimates add the reported millisecond values. A separate stability test runs for at least five seconds and counts calls by completion status. Numbered links lead to the reports. Timing does not verify accuracy.
 
-| Model | Packages | NX-3 A1000 (ms / equivalent FPS) | NX-5 C1200 (ms / equivalent FPS) |
+| Model | Packages | NX-3000-D008-M (ms / FPS) | NX-5000-D016-M (ms / FPS) |
 |---|---:|---:|---:|
 | `yolov8l` | 1 | 53.115 / 18.83 ([1](../benchmarks/a1000/yolov8l-a1000/performance.md)) | 28.636 / 34.92 ([1](../benchmarks/c1200/yolov8l-c1200/performance.md)) |
 | `yolov8l-cls` | 1 | 10.186 / 98.17 ([1](../benchmarks/a1000/yolov8l-cls-a1000/performance.md)) | 6.236 / 160.37 ([1](../benchmarks/c1200/yolov8l-cls-c1200/performance.md)) |
@@ -43,7 +43,7 @@ An independent two-call probe sets N to 50 below 15 ms, 20 from 15 to under 80 m
 Install g++ with C++17 support and the libbsnnrt and libbsrpc development files on the board. Start Bash at the repository root and select the target platform.
 
 ```bash
-CHIP=c1200  # Aura: c1200, Kalos: a1000
+CHIP=c1200  # NX-5000-D016-M: c1200, NX-3000-D008-M: a1000
 sh tools/bench/build.sh
 for pkg in model/"$CHIP"/*/; do
     [ -f "$pkg/weights.bin" ] || continue
@@ -54,11 +54,11 @@ done
 
 > The following demo measurements are separate references. Accuracy results are from earlier evaluations. This benchmark measured performance only. The original C++ demo includes input and output memory synchronization.
 
-This document summarizes Aura C1200 on-board throughput benchmarks, Float vs Quant ONNX accuracy across all 20 Official Ultralytics YOLOv8 models, and the detailed comparison against BST ReLU YOLOv8 (BST ReLU).
+This document summarizes NX-5000-D016-M on-board throughput benchmarks, Float vs Quant ONNX accuracy across all 20 Official Ultralytics YOLOv8 models, and the detailed comparison against BST ReLU YOLOv8 (BST ReLU).
 
 ## 1. Test Environment & Protocol
 
-- **Target Hardware**: Black Sesame Aura C1200
+- **Target Hardware**: SesameX NX-5000-D016-M
 - **Board Runtime**: `libbsnnrt.so.0.13.0` (`kernel=bstnpu-v0.2.3`, `firmware=master-v8.0.0`)
 - **Performance Protocol**:
   - `bsnn_sample_internal` measured throughput in multi-frame queue mode and latency in single-frame mode (`-p 1`), with 50 iterations per mode.
@@ -162,11 +162,11 @@ The `yolov8x-seg` and `yolov8{m,l,x}-pose` models use `accuracy_level: 1` and `l
 
 ## 4. BST ReLU YOLOv8 (BST ReLU) vs `sesamex-nx3-nx5-yolov8` (Official SiLU)
 
-The official model uses SiLU. The BST model uses retrained ReLU weights and different output heads and decoding. An earlier 640×640 n detection comparison used the same C++ executable on one C1200. Mean latency including explicit synchronization was 2.510 ms (398.40 FPS) for BST and 8.496 ms (117.70 FPS) for the official model. These figures reflect the combined effects of the activation function, weights, output heads and decoding method.
+The official model uses SiLU. The BST model uses retrained ReLU weights and different output heads and decoding. An earlier 640×640 n detection comparison used the same C++ executable on one NX-5000-D016-M. Mean latency including explicit synchronization was 2.510 ms (398.40 FPS) for BST and 8.496 ms (117.70 FPS) for the official model. These figures reflect the combined effects of the activation function, weights, output heads and decoding method.
 
 ## 5. Kalos A1000 On-Board Benchmarks (BSTNNX 8.3.1)
 
-Earlier demo measured on **Kalos A1000** (`libbsnnrt.so.0.13.0`, `bstnpu-v0.2.3`, `fw master-v8.0.0`). C++ benchmarks use `yolov8_official-a1000 -i bus.jpg -w 5 -n 20`. Note: `yolov8l-cls` (`2560 -> 1536+1024`) and `yolov8x-cls` (`model.6 2560 -> 1280+1280`, `model.8 3200 -> 1280+1280+640`) apply mathematically equivalent grouped `1×1 Conv + Add` splits (`max_abs_diff <= 5.2e-8`) to stay within A1000B0's per-Concat channel limit; all 18 other models share identical quantized weights & accuracy metrics with Section 3.
+Earlier demo measured on **NX-3000-D008-M** (`libbsnnrt.so.0.13.0`, `bstnpu-v0.2.3`, `fw master-v8.0.0`). C++ benchmarks use `yolov8_official-a1000 -i bus.jpg -w 5 -n 20`. Note: `yolov8l-cls` (`2560 -> 1536+1024`) and `yolov8x-cls` (`model.6 2560 -> 1280+1280`, `model.8 3200 -> 1280+1280+640`) apply mathematically equivalent grouped `1×1 Conv + Add` splits (`max_abs_diff <= 5.2e-8`) to stay within NX-3000-D008-M's per-Concat channel limit; all 18 other models share identical quantized weights & accuracy metrics with Section 3.
 
 | Model | Task | Mem | `bsnn_sample` Default FPS | `bsnn_sample` `-p 1` FPS | C++ NPU Mean / Med (ms) | C++ NPU FPS | C++ E2E Mean (ms / FPS) | `bus.jpg` Result |
 |---|---|---:|---:|---:|---:|---:|---:|:---:|
@@ -191,4 +191,4 @@ Earlier demo measured on **Kalos A1000** (`libbsnnrt.so.0.13.0`, `bstnpu-v0.2.3`
 | `yolov8l-cls` | Cls | 0.05 GB | 126.62 | 90.83 | 10.36 / 10.37 | **96.51** | 14.33 / 69.80 | 654 (0.34) |
 | `yolov8x-cls` | Cls | 0.07 GB | 95.33 | 69.30 | 13.75 / 13.72 | **72.74** | 19.84 / 50.40 | 829 (0.48) |
 
-All 4 Python demos (`pybsnn_demo.py`, `pybsnn_seg_demo.py`, `pybsnn_pose_demo.py`, `pybsnn_cls_demo.py`) also passed on Kalos A1000 (`54.10 ms`, `88.11 ms`, `48.39 ms`, `3.31 ms`).
+All 4 Python demos (`pybsnn_demo.py`, `pybsnn_seg_demo.py`, `pybsnn_pose_demo.py`, `pybsnn_cls_demo.py`) also passed on NX-3000-D008-M (`54.10 ms`, `88.11 ms`, `48.39 ms`, `3.31 ms`).

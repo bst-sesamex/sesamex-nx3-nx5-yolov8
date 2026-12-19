@@ -2,14 +2,16 @@
 
 # YOLOv8 (Official) 模型说明
 
-本目录提供 **Ultralytics 官方权重（SiLU 激活）** YOLOv8 全系列 **20 个模型**（`n/s/m/l/x` × 目标检测 / 实例分割 / 姿态估计 / 图像分类）在 Black Sesame **Aura（C1200 芯片）** 与 **Kalos（A1000 芯片）** 平台上的完整部署说明，包括量化转换配置、预编译模型包、Python / C++ 推理代码与实测性能精度报告。
+适用平台为 **NX-3000-D008-M** 和 **NX-5000-D016-M**。
+
+本目录提供 **Ultralytics 官方权重（SiLU 激活）** YOLOv8 全系列 **20 个模型**（`n/s/m/l/x` × 目标检测 / 实例分割 / 姿态估计 / 图像分类）的完整部署说明，包括量化转换配置、预编译模型包、Python / C++ 推理代码与实测性能精度报告。
 
 ## 算法概述
 
 - **任务**：目标检测（Detect）/ 实例分割（Segment）/ 姿态估计（Pose）/ 图像分类（Classify）
 - **论文**：https://arxiv.org/abs/2305.02233
 - **官方实现**：ultralytics/ultralytics (AGPL-3.0) —— https://github.com/ultralytics/ultralytics
-- **支持平台**：Aura（C1200 芯片）与 Kalos（A1000 芯片），`libbsnnrt.so.0.13.0`，`bsnn_tools 8.3.1`
+- **支持平台**：NX-5000-D016-M 与 NX-3000-D008-M，`libbsnnrt.so.0.13.0`，`bsnn_tools 8.3.1`
 
 训练侧代码不随本仓库发布（转换与许可说明见 [`conversion/README_cn.md`](./conversion/README_cn.md)）。
 
@@ -17,7 +19,7 @@
 
 每个模型包使用随机输入，batch 为 1。首次预热后，在板端用单调时钟仅测量 `bsnn_run` 和 `bsnn_wait`，不计输入复制、显式内存同步及 CPU 前后处理。每轮执行 N 次并计算平均时延，取 3 轮平均时延的中位数。折算 FPS 为 1000 除以时延（毫秒）。
 
-| 模型 | 包数 | NX-3 A1000（ms / 折算 FPS） | NX-5 C1200（ms / 折算 FPS） |
+| 模型 | 包数 | NX-3000-D008-M (ms / FPS) | NX-5000-D016-M (ms / FPS) |
 |---|---:|---:|---:|
 | `yolov8l` | 1 | 53.115 / 18.83 ([1](benchmarks/a1000/yolov8l-a1000/performance.md)) | 28.636 / 34.92 ([1](benchmarks/c1200/yolov8l-c1200/performance.md)) |
 | `yolov8l-cls` | 1 | 10.186 / 98.17 ([1](benchmarks/a1000/yolov8l-cls-a1000/performance.md)) | 6.236 / 160.37 ([1](benchmarks/c1200/yolov8l-cls-c1200/performance.md)) |
@@ -98,16 +100,16 @@
 
 ## 与 BST ReLU YOLOv8（BST ReLU 版）的对比（`yolov8n` 系列）
 
-官方版使用 SiLU。BST 版重新训练了 ReLU 权重，输出头和解码路径也不同。此前在同一台 C1200 上使用相同 C++ 程序测试 640×640 的 n 检测模型，含显式同步的平均耗时为 BST 2.510 ms（398.40 FPS）、官方版 8.496 ms（117.70 FPS）。该结果反映激活函数、权重、输出头和解码方式的综合影响。
+官方版使用 SiLU。BST 版重新训练了 ReLU 权重，输出头和解码路径也不同。此前在同一台 NX-5000-D016-M 上使用相同 C++ 程序测试 640×640 的 n 检测模型，含显式同步的平均耗时为 BST 2.510 ms（398.40 FPS）、官方版 8.496 ms（117.70 FPS）。该结果反映激活函数、权重、输出头和解码方式的综合影响。
 
 ## 目录结构
 
 ```text
 .
-├── conversion/                   # 20 份 C1200 + 20 份 A1000 量化配置 YAML 与代表性 ONNX 资产
-├── evaluator/                    # C1200 与 A1000 性能及 COCO/分类量化精度完整评测报告
-├── model/                        # 20 个 C1200（c1200/）+ 20 个 A1000（a1000/）预编译五件套模型包
-├── runtime/python/               # PyBSNN Python 推理（det / seg / pose / cls，自动识别 C1200 / A1000）
+├── conversion/                   # 20 份 NX-5000-D016-M + 20 份 NX-3000-D008-M 量化配置 YAML 与代表性 ONNX 资产
+├── evaluator/                    # NX-5000-D016-M 与 NX-3000-D008-M 性能及 COCO/分类量化精度完整评测报告
+├── model/                        # 20 个 NX-5000-D016-M（c1200/）+ 20 个 NX-3000-D008-M（a1000/）预编译五件套模型包
+├── runtime/python/               # PyBSNN Python 推理（det / seg / pose / cls，自动识别 NX-5000-D016-M / NX-3000-D008-M）
 ├── runtime/cpp/                  # C++ libbsnnrt 源码、CMakeLists.txt、build.sh [c1200|a1000]、run_demo.sh
 ├── runtime/prebuild/             # 交叉编译完成的可执行文件（yolov8_official-c1200、yolov8_official-a1000）
 └── test_data/                    # 输入图 bus.jpg 与板端验证结果图
@@ -115,7 +117,7 @@
 
 ## 快速开始
 
-将完整仓库复制到目标板并保留目录结构和执行权限。Kalos 使用 A1000，Aura 使用 C1200。板端需安装 libbsnnrt 0.13.0。Python 示例还需要与系统镜像匹配的 PyBSNN、NumPy 和 OpenCV。以下命令在板端仓库根目录分别执行，任选所需示例。
+将完整仓库复制到目标板并保留目录结构和执行权限。NX-3000-D008-M 使用 `a1000`，NX-5000-D016-M 使用 `c1200`。板端需安装 libbsnnrt 0.13.0。Python 示例还需要与系统镜像匹配的 PyBSNN、NumPy 和 OpenCV。以下命令在板端仓库根目录分别执行，任选所需示例。
 
 ### Python
 
@@ -139,9 +141,9 @@
 在目标板配套的 SDK 容器内，从仓库根目录选择对应平台的一条命令。
 
 ```bash
-# Aura C1200
+# NX-5000-D016-M
 (cd runtime/cpp && source /opt/bstos/c1200-jammy-arm64-sdk/environment-setup-sdk && bash build.sh c1200)
-# Kalos A1000
+# NX-3000-D008-M
 (cd runtime/cpp && source /opt/bstos/a1000b-jammy-arm64-sdk/environment-setup-sdk && bash build.sh a1000)
 ```
 

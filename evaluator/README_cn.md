@@ -8,14 +8,14 @@
 
 | 板卡 | 系统 | 内核 | bstnpu 驱动 |
 |---|---|---|---|
-| Kalos (A1000) | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
-| Aura (C1200) | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
+| NX-3000-D008-M | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
+| NX-5000-D016-M | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
 
 每个模型包使用随机输入，batch 为 1。首次预热后，在板端用单调时钟仅测量 `bsnn_run` 和 `bsnn_wait`，不计输入复制、显式内存同步及 CPU 前后处理。每轮执行 N 次并计算平均时延，取 3 轮平均时延的中位数。折算 FPS 为 1000 除以时延（毫秒）。
 
 先独立探测两次调用的平均时延。低于 15 ms、15 至不足 80 ms、80 至不足 300 ms、300 ms 及以上分别使用 50、20、8、3 次。单包折算速率由工具使用未舍入时延计算。多包使用各段报告中的毫秒值相加。稳定性测试另行连续运行至少 5 秒，按执行状态统计调用次数。数字链接指向逐包报告。本次测试不验证精度。
 
-| 模型 | 包数 | NX-3 A1000（ms / 折算 FPS） | NX-5 C1200（ms / 折算 FPS） |
+| 模型 | 包数 | NX-3000-D008-M (ms / FPS) | NX-5000-D016-M (ms / FPS) |
 |---|---:|---:|---:|
 | `yolov8l` | 1 | 53.115 / 18.83 ([1](../benchmarks/a1000/yolov8l-a1000/performance.md)) | 28.636 / 34.92 ([1](../benchmarks/c1200/yolov8l-c1200/performance.md)) |
 | `yolov8l-cls` | 1 | 10.186 / 98.17 ([1](../benchmarks/a1000/yolov8l-cls-a1000/performance.md)) | 6.236 / 160.37 ([1](../benchmarks/c1200/yolov8l-cls-c1200/performance.md)) |
@@ -43,7 +43,7 @@
 在目标板安装 g++（C++17）、libbsnnrt 和 libbsrpc 开发文件。从仓库根目录在 Bash 中执行，按板卡选择一个平台。
 
 ```bash
-CHIP=c1200  # Aura: c1200, Kalos: a1000
+CHIP=c1200  # NX-5000-D016-M: c1200, NX-3000-D008-M: a1000
 sh tools/bench/build.sh
 for pkg in model/"$CHIP"/*/; do
     [ -f "$pkg/weights.bin" ] || continue
@@ -54,11 +54,11 @@ done
 
 > 以下运行示例和历史测量仅作单独参考。精度数据沿用此前的评测结果，本轮仅测试性能。原 C++ 示例计入输入与输出内存同步。
 
-本目录记录 Ultralytics 官方 YOLOv8 全系列 20 个模型在 Black Sesame **Aura（C1200 芯片）** 上的板端实测性能、浮点 vs 量化 ONNX 精度指标，以及与 BST ReLU YOLOv8（BST ReLU 版）的详细对比。
+本目录记录 Ultralytics 官方 YOLOv8 全系列 20 个模型在 SesameX **NX-5000-D016-M** 上的板端实测性能、浮点 vs 量化 ONNX 精度指标，以及与 BST ReLU YOLOv8（BST ReLU 版）的详细对比。
 
 ## 1. 测试环境与评测口径
 
-- **硬件平台**：Black Sesame Aura C1200
+- **硬件平台**：SesameX NX-5000-D016-M
 - **板端运行时**：`libbsnnrt.so.0.13.0`（`kernel=bstnpu-v0.2.3`，`firmware=master-v8.0.0`）
 - **板端性能口径**：
   - 使用 `bsnn_sample_internal` 在多帧队列模式下测量吞吐量，在单帧模式（`-p 1`）下测量时延，每种模式运行 50 次。
@@ -162,11 +162,11 @@ done
 
 ## 4. BST ReLU YOLOv8（BST ReLU）vs `sesamex-nx3-nx5-yolov8`（官方 SiLU）差异分析
 
-官方版使用 SiLU。BST 版重新训练了 ReLU 权重，输出头和解码路径也不同。此前在同一台 C1200 上使用相同 C++ 程序测试 640×640 的 n 检测模型，含显式同步的平均耗时为 BST 2.510 ms（398.40 FPS）、官方版 8.496 ms（117.70 FPS）。该结果反映激活函数、权重、输出头和解码方式的综合影响。
+官方版使用 SiLU。BST 版重新训练了 ReLU 权重，输出头和解码路径也不同。此前在同一台 NX-5000-D016-M 上使用相同 C++ 程序测试 640×640 的 n 检测模型，含显式同步的平均耗时为 BST 2.510 ms（398.40 FPS）、官方版 8.496 ms（117.70 FPS）。该结果反映激活函数、权重、输出头和解码方式的综合影响。
 
 ## 5. Kalos A1000 板端性能 Benchmark（BSTNNX 8.3.1）
 
-历史示例测试平台：**Kalos A1000**（`libbsnnrt.so.0.13.0`、`bstnpu-v0.2.3`、`fw master-v8.0.0`），C++ 使用 `yolov8_official-a1000 -i bus.jpg -w 5 -n 20`。注：`yolov8l-cls`（`2560 -> 1536+1024`）与 `yolov8x-cls`（`model.6 2560 -> 1280+1280`、`model.8 3200 -> 1280+1280+640`）采用数学严格等价的分组 `1×1 Conv + Add` 拆分（`max_abs_diff <= 5.2e-8`）以适配 A1000B0 单 Concat 通道上限；其余 18 个模型量化权重及第 3 节精度指标与 C1200 完全一致。
+历史示例测试平台：**NX-3000-D008-M**（`libbsnnrt.so.0.13.0`、`bstnpu-v0.2.3`、`fw master-v8.0.0`），C++ 使用 `yolov8_official-a1000 -i bus.jpg -w 5 -n 20`。注：`yolov8l-cls`（`2560 -> 1536+1024`）与 `yolov8x-cls`（`model.6 2560 -> 1280+1280`、`model.8 3200 -> 1280+1280+640`）采用数学严格等价的分组 `1×1 Conv + Add` 拆分（`max_abs_diff <= 5.2e-8`）以适配 NX-3000-D008-M 单 Concat 通道上限；其余 18 个模型量化权重及第 3 节精度指标与 NX-5000-D016-M 完全一致。
 
 | 模型 | 任务 | 总显存 | `bsnn_sample` Default FPS | `bsnn_sample` `-p 1` FPS | C++ NPU 均值 / 中位数 (ms) | C++ NPU FPS | C++ 端到端均值 (ms / FPS) | `bus.jpg` 检出/Top-1 |
 |---|---|---:|---:|---:|---:|---:|---:|:---:|
@@ -191,4 +191,4 @@ done
 | `yolov8l-cls` | Cls | 0.05 GB | 126.62 | 90.83 | 10.36 / 10.37 | **96.51** | 14.33 / 69.80 | 654 (0.34) |
 | `yolov8x-cls` | Cls | 0.07 GB | 95.33 | 69.30 | 13.75 / 13.72 | **72.74** | 19.84 / 50.40 | 829 (0.48) |
 
-全部 4 个 Python 示例（`pybsnn_demo.py`、`pybsnn_seg_demo.py`、`pybsnn_pose_demo.py`、`pybsnn_cls_demo.py`）亦均在 Kalos A1000 上运行通过（`54.10 ms`、`88.11 ms`、`48.39 ms`、`3.31 ms`）。
+全部 4 个 Python 示例（`pybsnn_demo.py`、`pybsnn_seg_demo.py`、`pybsnn_pose_demo.py`、`pybsnn_cls_demo.py`）亦均在 NX-3000-D008-M 上运行通过（`54.10 ms`、`88.11 ms`、`48.39 ms`、`3.31 ms`）。

@@ -31,14 +31,14 @@ Enter `runtime/cpp`:
 Or invoke the binary directly for any compiled variant (e.g., `yolov8s`, `yolov8m-seg`):
 
 ```bash
-# Aura C1200
+# NX-5000-D016-M
 ../prebuild/yolov8_official-c1200 \
   -i ../../test_data/bus.jpg \
   -m ../../model/c1200/yolov8s-c1200 \
   -t det -w 3 -n 10 \
   -o ./output/bus_yolov8s_c1200.jpg
 
-# Kalos A1000
+# NX-3000-D008-M
 ../prebuild/yolov8_official-a1000 \
   -i ../../test_data/bus.jpg \
   -m ../../model/a1000/yolov8s-a1000 \

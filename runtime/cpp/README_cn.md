@@ -17,7 +17,7 @@
 
 ## 板端运行（Aura C1200 / Kalos A1000）
 
-在 Aura C1200 或 Kalos A1000 板端进入 `runtime/cpp` 目录：
+在 NX-5000-D016-M 或 NX-3000-D008-M 板端进入 `runtime/cpp` 目录：
 
 ```bash
 # 运行 det / seg / pose / cls 四个默认任务（自动识别平台）
@@ -31,14 +31,14 @@
 也可直接调用二进制指定任意已编译变体（例如 `yolov8s` 或 `yolov8m-seg`）：
 
 ```bash
-# Aura C1200
+# NX-5000-D016-M
 ../prebuild/yolov8_official-c1200 \
   -i ../../test_data/bus.jpg \
   -m ../../model/c1200/yolov8s-c1200 \
   -t det -w 3 -n 10 \
   -o ./output/bus_yolov8s_c1200.jpg
 
-# Kalos A1000
+# NX-3000-D008-M
 ../prebuild/yolov8_official-a1000 \
   -i ../../test_data/bus.jpg \
   -m ../../model/a1000/yolov8s-a1000 \
